@@ -1,6 +1,6 @@
 # Prism-context-panel-chatgpt
 
-用一只动态水瓶展示上下文用量。面板提供四套配色和一个可交互的 Clawd 像素伙伴。可以直接离线打开，也可以通过 MCP 工具返回给支持组件的客户端。
+提供独立的离线 Studio 首页，以及展示上下文用量的 MCP 水瓶组件。面板提供四套配色和一个可交互的 Clawd 像素伙伴。可以直接离线打开，也可以通过 MCP 工具返回给支持组件的客户端。
 
 ![license](https://img.shields.io/badge/license-GPL--3.0--only-blue)
 
@@ -8,7 +8,15 @@
 
 项目作者：[LILTJAYGOIN](https://github.com/LILTJAYGOIN)。ChatGPT 参与了移植开发、代码审查和测试。上游 Obsidian Prism 作者为 RMvdesi。
 
-## 快速体验
+## 离线 Studio 首页
+
+在浏览器中打开 [home.html](home.html)。侧栏可搜索、切换和新建本地会话；热力图可查看单日活动并切换统计范围；点击配额条可查看示例余量。发送的文字保存在当前浏览器，模型选项只作为本地消息标签。四种主题覆盖整个首页，输入框上方为 Clawd 与紫猫。首页使用固定演示数据，不连接 ChatGPT。
+
+首页布局参考 hero-light 展示动画，统计分区参考上游 home-studio-panel.js 和 usage-core.js。首页内联上游固定提交的 ripple-core.js 和 dual-mascot-rig.js，分别调用 mountBrandHorizonGlow 与 mountDualMascotStage。光晕和双伙伴随浏览器页面运行，无需联网。开启系统减少动态效果后光晕使用静态快照。
+
+新建对话页采用随主题变色的玻璃面板。桌面鼠标在首页主内容区移动时，问候标题和玻璃面板作为一组随位置倾斜。输入框、伙伴与侧栏保持原位，离开主内容区后回正。减少动态效果模式下保持平面。配额区仅展示 5 小时与总量两项示例剩余比例，总量未预设重置周期。
+
+## 水瓶组件预览
 
 打开仓库中的 [preview.html](preview.html)，点击 **Download raw file** 保存 HTML，再用浏览器打开。下载整个仓库时，请先解压，再打开其中的 preview.html。页面自带渲染器，示例用量为 12,500 / 50,000 tokens。点击主题按钮切换配色，点击伙伴观察水面变化。
 
@@ -53,6 +61,6 @@ python -m venv .venv
 
 ## 上游、移植范围与许可证
 
-本项目于 2026-12-02 独立适配，源自 RMvdesi 的 [Obsidian Prism 固定提交](https://github.com/RMvdesi/obsidian-prism/tree/bf64fdc9ced2e485b60816e334601a565e1e144b)。水瓶核心保留上游原文件，Clawd 造型复用其 16×10 点阵。四套主题、按钮反馈、伙伴动作、宿主桥接和回放工具为本项目实现。界面作用域为组件内部。详细设计见[移植分析页](docs/prism-port-analysis.html)。
+本项目于 2026-12-02 独立适配，源自 RMvdesi 的 [Obsidian Prism 固定提交](https://github.com/RMvdesi/obsidian-prism/tree/bf64fdc9ced2e485b60816e334601a565e1e144b)。水瓶核心保留上游原文件，Clawd 造型复用其 16×10 点阵。四套主题、按钮反馈、伙伴动作、宿主桥接和回放工具为本项目实现。水瓶组件的样式作用于卡片，离线首页的样式覆盖整个页面。详细设计见[移植分析页](docs/prism-port-analysis.html)。
 
 项目采用 [GPL-3.0-only](LICENSE)。原作者及第三方贡献者署名见 [NOTICE](vendor/NOTICE) 和 [THIRD_PARTY_NOTICES.md](vendor/THIRD_PARTY_NOTICES.md)。
