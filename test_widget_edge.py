@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from panel import widget
+from panel import ROOT, snapshot, widget
 
 
 class WidgetTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class WidgetTests(unittest.TestCase):
           previous = vial;
         });
         """
-        panel = widget().replace("</script></html>", probe + "</script></html>")
+        panel = widget().replace("</body>", "<script>" + probe + "</script></body>")
         encoded = base64.b64encode(panel.encode()).decode()
         host = """<meta charset=utf-8><iframe></iframe><output></output><script>
         const frame=document.querySelector("iframe");
@@ -78,4 +78,26 @@ class WidgetTests(unittest.TestCase):
         self.assertAlmostEqual(seen["end"], 0.75, places=4)
         self.assertEqual((seen["level"],seen["tokens"]), ("75%", "75 / 100 tokens"))
         self.assertGreater(seen["height"], 0)
-        self.assertEqual(seen["url"], "https://github.com/RMvdesi/obsidian-prism")
+        self.assertEqual(seen["url"], "https://github.com/LILTJAYGOIN/Prism-context-panel-chatgpt")
+
+    def test_downloadable_preview(self):
+        page = ROOT / "preview.html"
+        html = page.read_text(encoding="utf-8")
+        self.assertEqual(html, widget(snapshot(12500, 50000, "demo")))
+        edge = Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft/Edge/Application/msedge.exe"
+        if not edge.is_file():
+            self.skipTest("Requires Microsoft Edge on Windows")
+        probe = """<script>
+        const previewText = document.body.innerText.trim();
+        document.body.dataset.previewClean = String(
+          previewText === document.querySelector("main").innerText.trim() &&
+          !previewText.includes("\uFFFD") && previewText.includes("上下文水瓶") &&
+          previewText.includes("离线示例数据") && previewText.includes("25%"));
+        </script>"""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+            copy = Path(temp) / "preview.html"
+            copy.write_text(html.replace("</body>", probe + "</body>"), encoding="utf-8")
+            result = subprocess.run([str(edge), "--headless", "--no-first-run",
+                f"--user-data-dir={temp}/profile", "--dump-dom", copy.as_uri()],
+                capture_output=True, timeout=40, check=True)
+        self.assertIn(b'<body data-preview-clean="true">', result.stdout)

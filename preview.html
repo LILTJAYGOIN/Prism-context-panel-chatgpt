@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="obsidian"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN" data-theme="obsidian"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prism · 上下文面板</title>
 <style>
 *{box-sizing:border-box}
@@ -25,11 +25,11 @@ h2{font-size:14px;margin:20px 0 10px}.themes{display:grid;grid-template-columns:
 .theme[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.theme:hover{filter:brightness(1.08)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .swatch{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #8888;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
-footer{margin-top:16px}footer a{color:inherit}
+footer{margin-top:16px;flex-wrap:wrap}footer a{color:inherit}
 @media(max-width:470px){.themes{grid-template-columns:1fr 1fr}.pet{left:-8px}.hero{padding:14px}}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .26s cubic-bezier(.22,1.6,.4,1)}button:active{transform:scale(.94)}}
 [hidden]{display:none!important}
-</style>
+</style></head><body>
 <main><header><i class="mark" aria-hidden="true"></i>Prism</header>
 <div class="hero"><section aria-live="polite"><h1>上下文水瓶</h1><strong id="level">用量未知</strong><p id="tokens"></p><small id="source"></small></section>
 <div class="slot"><canvas id="vial" aria-hidden="true" hidden></canvas><span class="empty" aria-hidden="true"></span>
@@ -39,7 +39,7 @@ footer{margin-top:16px}footer a{color:inherit}
 <button type="button" class="theme" data-choice="charcoal"><i class="swatch" style="--a:#342823;--b:#ce9877"></i>暖炭</button>
 <button type="button" class="theme" data-choice="crystal"><i class="swatch" style="--a:#f3f8ff;--b:#a7bce1"></i>日光水晶</button>
 <button type="button" class="theme" data-choice="alabaster"><i class="swatch" style="--a:#fff8e9;--b:#d9bb96"></i>暖白玉</button></div>
-<footer><a href="https://github.com/RMvdesi/obsidian-prism" target="_blank" rel="noopener noreferrer">Obsidian Prism · RMvdesi</a> · GPL-3.0</footer></main>
+<footer><a href="https://github.com/LILTJAYGOIN/Prism-context-panel-chatgpt" target="_blank" rel="noopener noreferrer">项目仓库 · Prism-context-panel-chatgpt</a><span>上游：Obsidian Prism · RMvdesi</span><span>GPL-3.0-only</span></footer></main>
 <script>(function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -1769,4 +1769,4 @@ if (parent !== window) {
     protocolVersion:"2026-01-26",appInfo:{name:"prism-context-vial",version:"0.1.0"},appCapabilities:{}
   }},"*");
 }
-</script></html>
+</script></body></html>
