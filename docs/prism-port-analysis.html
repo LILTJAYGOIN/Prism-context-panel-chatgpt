@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obsidian Prism 移植分析</title>
+<style>
+:root{color-scheme:dark;font:16px/1.7 "Source Sans 3","Microsoft YaHei",sans-serif;background:#151719;color:#e4e8e6}body{max-width:880px;margin:auto;padding:6vh 5vw}h1{font-size:clamp(28px,5vw,48px);line-height:1.2}h2{font-size:20px}a{color:#9ee0c4}button{background:#232a29;border:1px solid #53615d;color:inherit;padding:8px 16px;border-radius:6px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#a9dfc9;color:#16221c}article,details{border-top:1px solid #39433f;padding:14px 0}summary{cursor:pointer;font-weight:bold}small{color:#a4b7ae}p{margin:8px 0}code{color:#c1dbef;overflow-wrap:anywhere}
+</style>
+<main><small>源码快照 · 1.0.9-beta.2 · bf64fdc</small><h1>Obsidian Prism 移植分析</h1>
+<p>同一只上下文水瓶可以有两种宿主。影响工作量的是水瓶挂在哪里、谁提供用量，以及谁有权切换模型。</p>
+<h2>上游如何工作</h2>
+<details open><summary>加载与挂载</summary><p><code>inject.js → cdp.js → Antigravity 渲染窗口</code>。加载器通过 Chrome DevTools Protocol 连接宿主。设置、侧栏和差异视图各有宿主绑定。目标端需要重新选择挂载面。</p></details>
+<details><summary>动效与流式消息</summary><p>motion-engine.js 以刚度、阻尼和质量描述弹簧，并在根节点委托指针和焦点事件。stream-choreography.js 则观察 DOM 变化、识别停止按钮，并按 52 ms 批次处理流式呈现。前者可缩小到自有组件，后者应接自有消息事件。</p></details>
+<details><summary>水瓶与数据</summary><p>vial-core.js 的物理模拟使用 24 个波节点、1/120 秒固定步长和单帧最多 8 个子步。pulse-vial-bridge.js 决定挂载位置，读取指标、更新水位并处理窗口可见性。迁移时应独立验证渲染、水位口径和空闲开销。</p></details>
+<h2>按目标查看</h2>
+<button type="button" data-target="codex" aria-pressed="true">Codex</button>
+<button type="button" data-target="chatgpt" aria-pressed="false">ChatGPT</button>
+<article id="codex"><h2>Codex · 自建伴随界面</h2><p>在自己连接的 App Server 会话中监听 <code>thread/tokenUsage/updated</code>。先呈现原始用量，核实最近用量与上下文窗口的口径后再计算水位。账户限额独立来自 <code>account/rateLimits/read</code>。</p><p>验收时核对线程切换、上下文压缩及额度字段缺失。现有桌面窗口与伴随界面的线程同步还需实机验证。</p><a href="https://developers.openai.com/codex/app-server/">App Server 协议</a></article>
+<article id="chatgpt" hidden><h2>ChatGPT · 对话内组件</h2><p>MCP 工具返回 UI 资源，ChatGPT 将组件置于 iframe，通过 MCP Apps bridge 传递工具结果。可在组件内部呈现主题、动效和工具自己的指标。</p><p>先验证目标桌面客户端能加载该组件，并能处理缺少用量的结果。官方组件文档未提供当前聊天的上下文占用或接管主窗口输入框的接口。</p><a href="https://developers.openai.com/plugins/build/chatgpt-ui/">ChatGPT 组件协议</a></article>
+<a href="https://github.com/RMvdesi/obsidian-prism/tree/bf64fdc9ced2e485b60816e334601a565e1e144b">查看本次分析的源码</a></main>
+<script>const buttons=document.querySelectorAll('[data-target]');for(const button of buttons){button.addEventListener('click',()=>{for(const item of buttons){const selected=item===button;item.setAttribute('aria-pressed',String(selected));document.getElementById(item.dataset.target).hidden=!selected;}})}</script></html>

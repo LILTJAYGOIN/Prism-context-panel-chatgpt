@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="obsidian"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism · 上下文面板</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101320;--glass:#1a2034;--ink:#eff2ff;--muted:#b1b9d2;--line:#4a526b;--accent:#a8a9ff;--glow:#5558ab;--grid:#969fea;font:16px/1.5 "Source Sans 3","Microsoft YaHei",sans-serif}
+:root[data-theme=charcoal]{--bg:#201917;--glass:#31241f;--ink:#fff3e3;--muted:#d7bdad;--line:#705447;--accent:#ffc68c;--glow:#95543b;--grid:#d59370}
+:root[data-theme=crystal]{color-scheme:light;--bg:#e8edf7;--glass:#f7faff;--ink:#1c2c4a;--muted:#495d7c;--line:#abb9d1;--accent:#3e559d;--glow:#b8c7f5;--grid:#607eb7}
+:root[data-theme=alabaster]{color-scheme:light;--bg:#eee7dc;--glass:#fff9ee;--ink:#3c2d21;--muted:#705741;--line:#c5af98;--accent:#8c5227;--glow:#e4c8a3;--grid:#a28062}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{width:min(100%,760px);margin:auto;padding:clamp(14px,4vw,34px)}
+header,footer{display:flex;align-items:center;gap:10px}
+header{margin-bottom:20px;font:600 18px/1.1 Geist,Arial,sans-serif;letter-spacing:.06em}
+.mark{width:23px;height:26px;clip-path:polygon(50% 0,100% 76%,44% 100%,0 72%);background:conic-gradient(from 36deg at 47% 69%,var(--accent) 0 32%,var(--glow) 32% 65%,var(--ink) 65%)}
+.hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:20px;display:grid;grid-template-columns:1fr minmax(118px,42%);align-items:center;padding:clamp(16px,4vw,36px);min-height:275px;background:radial-gradient(ellipse at 86% 85%,var(--glow),transparent 54%),linear-gradient(140deg,var(--glass) 45%,var(--bg));box-shadow:inset 0 1px 0 #ffffff32}
+.hero:before{content:"";position:absolute;inset:48% -25% -30%;z-index:-1;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:29px 23px;transform:perspective(130px) rotateX(54deg);opacity:.18;mask-image:linear-gradient(transparent,#000 75%)}
+h1,h2,p{margin:0}h1{font-size:16px;font-weight:600}strong{display:block;font:500 clamp(32px,8vw,72px)/1.15 Geist,Arial,sans-serif;letter-spacing:-.05em;margin:.16em 0;font-variant-numeric:tabular-nums}
+#tokens{font:14px/1.6 "IBM Plex Mono",Consolas,monospace}small,footer{color:var(--muted);font-size:12px}small{display:block;margin-top:12px}
+.slot{position:relative;display:grid;place-items:center;height:220px}
+#vial{width:96px;height:220px}.empty{width:34px;height:132px;border:2px dashed var(--muted);border-radius:6px 6px 18px 18px;opacity:.6}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.pet{position:absolute;left:0;bottom:8px;padding:8px;border:0;background:transparent}.pet canvas{width:48px;height:30px;image-rendering:pixelated}
+h2{font-size:14px;margin:20px 0 10px}.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.theme{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--glass);font-size:14px}
+.theme[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.theme:hover{filter:brightness(1.08)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.swatch{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #8888;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+footer{margin-top:16px}footer a{color:inherit}
+@media(max-width:470px){.themes{grid-template-columns:1fr 1fr}.pet{left:-8px}.hero{padding:14px}}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .26s cubic-bezier(.22,1.6,.4,1)}button:active{transform:scale(.94)}}
+[hidden]{display:none!important}
+</style>
+<main><header><i class="mark" aria-hidden="true"></i>Prism</header>
+<div class="hero"><section aria-live="polite"><h1>上下文水瓶</h1><strong id="level">用量未知</strong><p id="tokens"></p><small id="source"></small></section>
+<div class="slot"><canvas id="vial" aria-hidden="true" hidden></canvas><span class="empty" aria-hidden="true"></span>
+<button class="pet" type="button" aria-label="和像素伙伴打招呼" title="和像素伙伴打招呼"><canvas width="16" height="10" aria-hidden="true"></canvas></button></div></div>
+<h2 id="appearance">面板主题</h2><div class="themes" role="group" aria-labelledby="appearance">
+<button type="button" class="theme" data-choice="obsidian"><i class="swatch" style="--a:#212339;--b:#9a9bde"></i>黑曜</button>
+<button type="button" class="theme" data-choice="charcoal"><i class="swatch" style="--a:#342823;--b:#ce9877"></i>暖炭</button>
+<button type="button" class="theme" data-choice="crystal"><i class="swatch" style="--a:#f3f8ff;--b:#a7bce1"></i>日光水晶</button>
+<button type="button" class="theme" data-choice="alabaster"><i class="swatch" style="--a:#fff8e9;--b:#d9bb96"></i>暖白玉</button></div>
+<footer><a href="https://github.com/RMvdesi/obsidian-prism" target="_blank" rel="noopener noreferrer">Obsidian Prism · RMvdesi</a> · GPL-3.0</footer></main>
+<script>/* VIAL_CORE */</script>
+<script>
+"use strict";
+let canvas = document.querySelector("#vial");
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let vial, frame = 0, lastTime = 0, visible = true, reading;
+const percent = new Intl.NumberFormat("zh-CN",{style:"percent",maximumFractionDigits:1});
+const vialState = {isDark:true, palette:"obsidian", fill:0, maxTokens:0, critical:false};
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = lastTime = 0;
+}
+function wake() {
+  if (vial && !frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
+}
+function draw(time) {
+  frame = 0;
+  vial.step(lastTime ? Math.min((time-lastTime)/1000, .05) : 1/60);
+  lastTime = time;
+  if (!reduced.matches && !vial.isSettled()) wake();
+  else lastTime = 0;
+}
+function release() {
+  stop();
+  if (vial) {
+    vial.dispose();
+    const fresh = canvas.cloneNode(false);
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+  }
+  vial = null;
+}
+function render(data) {
+  const known = Number.isSafeInteger(data?.used) && data.used >= 0 &&
+                Number.isSafeInteger(data?.capacity) && data.capacity > 0;
+  const used = known ? data.used : null;
+  const capacity = known ? data.capacity : null;
+  const source = data?.source === "codex-last" ? "codex-last" : known && data.source === "demo" ? "demo" : known ? "provided" : "unknown";
+  if (reading && reading.used === used && reading.capacity === capacity &&
+      reading.source === source && Boolean(vial) === known) return;
+  reading = {used, capacity, source};
+  const ratio = known ? used/capacity : 0;
+  vialState.fill = Math.min(1,ratio);
+  vialState.maxTokens = capacity;
+  vialState.critical = ratio >= .85;
+  document.querySelector("#level").textContent = known ? percent.format(ratio) : "用量未知";
+  document.querySelector("#tokens").textContent = known ? data.used.toLocaleString()+" / "+data.capacity.toLocaleString()+" tokens" : "";
+  document.querySelector("#source").textContent = data?.source === "codex-last" ?
+    "Codex 最近一次模型调用 / 模型上下文窗口" : known ? (data.source === "demo" ? "离线示例数据" : "按提供的数值计算") : "当前未收到上下文指标";
+  if (known && !vial) {
+    try {
+      vial = window.__agVialCore.mountPhysicalWaterVial(canvas,{
+        fill: Math.min(1,ratio), maxTokens:data.capacity, reduceMotion:reduced.matches,
+        getState:()=>vialState,onWake:wake
+      });
+    } catch {release();}
+  } else if (!known) release();
+  canvas.hidden = !vial;
+  document.querySelector(".empty").hidden = !!vial;
+  wake();
+}
+document.addEventListener("visibilitychange",()=>document.hidden ? stop() : wake());
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; visible ? wake() : stop();}).observe(document.querySelector("main"));
+reduced.addEventListener("change",()=>{release();render(reading);});
+const choices = [...document.querySelectorAll("[data-choice]")];
+const preferenceKey = "prism.panel.theme.v1";
+let savedTheme;
+try { savedTheme = localStorage.getItem(preferenceKey); } catch {}
+if (!choices.some(button => button.dataset.choice === savedTheme)) savedTheme = null;
+function applyTheme(theme) {
+  vialState.isDark = theme === "obsidian" || theme === "charcoal";
+  vialState.palette = theme === "charcoal" || theme === "alabaster" ? "warm" : "obsidian";
+  document.documentElement.dataset.theme = theme;
+  for (const button of choices) button.setAttribute("aria-pressed",String(button.dataset.choice === theme));
+  wake();
+}
+const systemTheme = () => dark.matches ? "obsidian" : "crystal";
+applyTheme(savedTheme || systemTheme());
+dark.addEventListener("change",()=>{if (!savedTheme) applyTheme(systemTheme());});
+for (const button of choices) button.addEventListener("click",()=>{
+  savedTheme = button.dataset.choice;
+  applyTheme(savedTheme);
+  try {localStorage.setItem(preferenceKey,savedTheme);} catch {}
+});
+
+// Clawd pixel grid adapted from upstream dual-mascot-rig.js, 2026-12-02.
+const pet = document.querySelector(".pet");
+const portrait = pet.querySelector("canvas");
+const pixels = ["..############..","..############..","..##o######o##..","..##o######o##..",
+  "..############..","################","################","..############..","...#.#....#.#...","...#.#....#.#..."];
+const brush = portrait.getContext("2d");
+function paintPet(blink) {
+  pixels.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+    if (pixel === ".") return;
+    brush.fillStyle = pixel === "o" && !(blink && y === 2) ? "#241a19" : "#d97757";
+    brush.fillRect(x,y,1,1);
+  }));
+}
+paintPet(false);
+let blinkTimer;
+pet.addEventListener("click",()=>{
+  clearTimeout(blinkTimer);
+  paintPet(true);
+  blinkTimer = setTimeout(()=>paintPet(false),240);
+  if (!reduced.matches) {
+    portrait.getAnimations().forEach(animation=>animation.cancel());
+    portrait.animate([{transform:"translateY(0)"},{transform:"translateY(-12px)",offset:.38},
+      {transform:"translateY(0)"}],{duration:380,easing:"ease-out"});
+    vial?.impulse(1.8);
+  }
+});
+addEventListener("pagehide",release);
+addEventListener("pageshow",()=>render(reading));
+const initial = /* INITIAL */null;
+render(initial ?? window.openai?.toolOutput);
+addEventListener("openai:set_globals",event=>{
+  const globals=event.detail?.globals;
+  if (globals && "toolOutput" in globals) render(globals.toolOutput);
+});
+if (parent !== window) {
+  const id = crypto.randomUUID();
+  let initialized = false;
+  let peerOrigin;
+  let supportsLinks = false;
+  let lastHeight = 0;
+  const main = document.querySelector("main");
+  function send(message) {
+    const target = peerOrigin && peerOrigin !== "null" ? peerOrigin : "*";
+    parent.postMessage({jsonrpc:"2.0", ...message}, target);
+  }
+  function reportHeight() {
+    const height = Math.ceil(main.getBoundingClientRect().height);
+    if (height <= 0 || height === lastHeight) return;
+    if (initialized) {
+      send({method:"ui/notifications/size-changed", params:{height}});
+    } else if (typeof window.openai?.notifyIntrinsicHeight === "function") {
+      window.openai.notifyIntrinsicHeight(height);
+    } else return;
+    lastHeight = height;
+  }
+  new ResizeObserver(reportHeight).observe(main);
+  document.querySelector("footer a").addEventListener("click",event=>{
+    const url = event.currentTarget.href;
+    if (initialized && supportsLinks) {
+      event.preventDefault();
+      send({id:crypto.randomUUID(), method:"ui/open-link", params:{url}});
+    } else if (typeof window.openai?.openExternal === "function") {
+      event.preventDefault();
+      window.openai.openExternal({href:url, redirectUrl:false});
+    }
+  });
+  addEventListener("message",event=>{
+    if (event.source!==parent || (initialized && event.origin!==peerOrigin)) return;
+    const message=event.data;
+    if (message?.jsonrpc!=="2.0") return;
+    if (message.id===id && message.result && !initialized) {
+      initialized = true;
+      peerOrigin = event.origin;
+      supportsLinks = Boolean(message.result.hostCapabilities?.openLinks);
+      send({method:"ui/notifications/initialized", params:{}});
+      lastHeight = 0;
+      reportHeight();
+    } else if (initialized && message.method==="ui/notifications/tool-result") {
+      render(message.params?.structuredContent);
+    }
+  });
+  parent.postMessage({jsonrpc:"2.0",id,method:"ui/initialize",params:{
+    protocolVersion:"2026-01-26",appInfo:{name:"prism-context-vial",version:"0.1.0"},appCapabilities:{}
+  }},"*");
+}
+</script></html>
