@@ -76,7 +76,7 @@ body{background:color-mix(in srgb,var(--bg) 80%,var(--a));overflow-x:clip}
 <div class="quotas"><div class="row"><h2>ChatGPT 配额</h2><small class="muted">配额快照</small></div><div id="pools"></div></div></div>
 <div class="bottom"><span id="summary"></span><span>轨迹缓存 · 本地演示</span></div></section></div><section hidden class="conversation" id="conversation" aria-label="本地会话内容"></section></div>
 <div class="wrap composer"><div id="partners" class="ag-cs-dual-stage" role="group" aria-label="输入框伙伴"></div>
-<form id="composer"><textarea id="draft" aria-label="消息" placeholder="描述你想构建的东西…" maxlength="8000"></textarea><div class="tools"><div class="actions"><button type="button" id="insert" aria-label="插入本地会话引用" title="插入本地会话引用">＋</button><label><i class="diamond" aria-hidden="true">✧</i> <select id="model"><option>ChatGPT</option></select></label><select id="effort" aria-label="本地推理强度标签"><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div><div class="actions"><span class="note local">本地</span><button class="send" aria-label="发送到本地会话">↑</button></div></div></form></div></main></div>
+<form id="composer"><div id="saveError" role="alert" hidden>消息未保存。草稿已保留，请重试。</div><textarea id="draft" aria-label="消息" placeholder="描述你想构建的东西…" maxlength="8000"></textarea><div class="tools"><div class="actions"><button type="button" id="insert" aria-label="插入本地会话引用" title="插入本地会话引用">＋</button><label><i class="diamond" aria-hidden="true">✧</i> <select id="model"><option>ChatGPT</option></select></label><select id="effort" aria-label="本地推理强度标签"><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></div><div class="actions"><span class="note local">本地</span><button class="send" aria-label="发送到本地会话">↑</button></div></div></form></div></main></div>
 <dialog id="settings"><h2>外观与偏好设置</h2><label class="themeLabel">外观与偏好<select id="theme"><option value="crystal">日光水晶</option><option value="alabaster">暖白玉</option><option value="obsidian">黑曜</option><option value="charcoal">暖炭</option></select></label><small class="muted"><a style="color:inherit" href="https://github.com/LILTJAYGOIN/Prism-context-panel-chatgpt" target="_blank" rel="noopener">项目仓库</a> · 上游 RMvdesi / GPL-3.0</small><button id="done">完成</button></dialog>
 <dialog id="details"><h2 id="poolTitle"></h2><p id="poolInfo"></p><button id="dismiss">关闭</button></dialog>
 <script>/* Obsidian Prism / RMvdesi · GPL-3.0-only · bf64fdc · ripple-core.js */
@@ -6775,7 +6775,46 @@ let threads=load("threads",[]);
 if(!Array.isArray(threads))threads=[];
 threads=threads.filter(t=>t && typeof t.id==="string" && typeof t.title==="string" && Array.isArray(t.messages) && t.messages.every(m=>m && typeof m.text==="string" && typeof m.model==="string"));
 if(!threads.length)threads=examples.map(([group,title],i)=>({id:"demo"+i,group,title,messages:[{text:title,model:"离线示例"}]}));
+// Keep the legacy snapshot as a read-only base. One atomic write per message
+// lets independent windows append to the same thread without replacing history.
+const messagePrefix="prism.studio.message.";
+const applied=new Set();
+function applyMessage(key,record){
+  if(applied.has(key) || !record || typeof record.threadId!=="string" ||
+     typeof record.title!=="string" || typeof record.text!=="string" ||
+     typeof record.model!=="string" || !Number.isSafeInteger(record.time))return;
+  applied.add(key);
+  let thread=threads.find(item=>item.id===record.threadId);
+  if(!thread){
+    thread={id:record.threadId,group:"今天",title:record.title,messages:[]};
+    threads.unshift(thread);
+  }
+  const message={text:record.text,model:record.model,time:record.time,key};
+  const index=thread.messages.findIndex(item=>item.key &&
+    (item.time>message.time || (item.time===message.time && item.key>key)));
+  if(index<0)thread.messages.push(message);
+  else thread.messages.splice(index,0,message);
+  return thread;
+}
 let active=null;
+const drafts=new Map();
+function readMessage(key,value){
+  if(!key?.startsWith(messagePrefix) || !value)return;
+  let record;
+  try{record=JSON.parse(value)}catch{return}
+  return applyMessage(key,record);
+}
+window.addEventListener("storage",event=>{
+  const thread=readMessage(event.key,event.newValue);
+  if(!thread)return;
+  if(thread===active)renderConversation();
+  list();
+});
+try{
+  for(const key of Object.keys(localStorage).filter(k=>k.startsWith(messagePrefix)).sort()){
+    readMessage(key,localStorage.getItem(key));
+  }
+}catch{/* Sending will explicitly report unavailable storage. */}
 function list(){
   const query=$("search").value.trim().toLowerCase();const nav=$("sessions");nav.replaceChildren();
   for(const group of ["置顶","今天","过去 7 天"]){
@@ -6785,22 +6824,45 @@ function list(){
   }
   if(!nav.childElementCount)nav.textContent="没有匹配的会话";
 }
+function renderConversation(){
+  $("conversation").replaceChildren();
+  for(const m of active?.messages||[]){const label=document.createElement("small");label.className="note";label.textContent=m.model;const text=document.createElement("p");text.textContent=m.text;$("conversation").append(label,text)}
+  $("conversation").scrollTop=$("conversation").scrollHeight;
+}
 function openThread(thread){
   clearTilt();
-  active=thread;$("side").classList.remove("open");$("dashboard").hidden=!!thread;$("conversation").hidden=!thread;
-  $("greeting").textContent=thread?thread.title:"晚上好，准备构建什么？";$("conversation").replaceChildren();
-  for(const m of thread?.messages||[]){const label=document.createElement("small");label.className="note";label.textContent=m.model;const text=document.createElement("p");text.textContent=m.text;$("conversation").append(label,text)}
-  $("conversation").scrollTop=$("conversation").scrollHeight;list();
+  const oldKey=active?.id??null;
+  if($("draft").value)drafts.set(oldKey,$("draft").value);
+  else drafts.delete(oldKey);
+  active=thread;
+  $("draft").value=drafts.get(thread?.id??null)??"";
+  $("saveError").hidden=true;
+  $("side").classList.remove("open");$("dashboard").hidden=!!thread;$("conversation").hidden=!thread;
+  $("greeting").textContent=thread?thread.title:"晚上好，准备构建什么？";
+  renderConversation();list();
 }
-$("new").onclick=()=>{openThread(null);$("draft").value="";$("draft").focus()};
+$("new").onclick=()=>{openThread(null);$("draft").focus()};
 $("home").onclick=()=>openThread(null);
 $("menu").onclick=()=>$("side").classList.add("open");$("closeSide").onclick=()=>$("side").classList.remove("open");
 $("searchToggle").onclick=()=>{$("search").hidden=!$("search").hidden;if($("search").hidden){$("search").value="";list()}else $("search").focus()};
 $("search").oninput=list;
 $("composer").onsubmit=e=>{
   e.preventDefault();const value=$("draft").value.trim();if(!value){$("draft").focus();return}
-  if(!active){active={id:crypto.randomUUID(),group:"今天",title:value.slice(0,36),messages:[]};threads.unshift(active)}
-  active.messages.push({text:value,model:$("model").value+" · "+$("effort").value+" · 本地消息"});save("threads",threads);$("draft").value="";openThread(active);
+  const id=crypto.randomUUID();
+  const time=Date.now();
+  const key=messagePrefix+time+"."+id;
+  const record={threadId:active?.id??id,title:active?.title??value.slice(0,36),
+    text:value,model:$("model").value+" · "+$("effort").value+" · 本地消息",time};
+  try{
+    localStorage.setItem(key,JSON.stringify(record));
+  }catch{
+    $("saveError").hidden=false;
+    $("draft").focus();
+    return;
+  }
+  const thread=applyMessage(key,record);
+  $("draft").value="";
+  openThread(thread);
 };
 $("insert").onclick=()=>{
   const draft=$("draft");const reference="@"+(active?.title||"lumen-music")+" ";

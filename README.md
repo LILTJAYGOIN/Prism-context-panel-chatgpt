@@ -12,6 +12,8 @@
 
 在浏览器中打开 [home.html](home.html)。侧栏可搜索、切换和新建本地会话；热力图可查看单日活动并切换统计范围；点击配额条可查看示例余量。发送的文字保存在当前浏览器，模型选项只作为本地消息标签。四种主题覆盖整个首页，输入框上方为 Clawd 与紫猫。首页使用固定演示数据，不连接 ChatGPT。
 
+本地消息按条追加保存，多个窗口可以同时向同一会话发送。保存失败时输入框保留原文，可直接重试。旧版已保存的会话可以继续使用。草稿按当前页面中的会话分别保留，新建对话有独立草稿。关闭或刷新页面会清除未发送草稿。
+
 首页布局参考 hero-light 展示动画，统计分区参考上游 home-studio-panel.js 和 usage-core.js。首页内联上游固定提交的 ripple-core.js 和 dual-mascot-rig.js，分别调用 mountBrandHorizonGlow 与 mountDualMascotStage。光晕和双伙伴随浏览器页面运行，无需联网。开启系统减少动态效果后光晕使用静态快照。
 
 新建对话页采用随主题变色的玻璃面板。桌面鼠标在首页主内容区移动时，问候标题和玻璃面板作为一组随位置倾斜。输入框、伙伴与侧栏保持原位，离开主内容区后回正。减少动态效果模式下保持平面。配额区仅展示 5 小时与总量两项示例剩余比例，总量未预设重置周期。
@@ -57,7 +59,9 @@ python -m venv .venv
 .\.venv\Scripts\python -B -c "from panel import ROOT,widget,snapshot; (ROOT/'preview.html').write_text(widget(snapshot(12500,50000,'demo')),encoding='utf-8')"
 ~~~
 
-浏览器用例在独立的 Edge 临时配置中运行。找不到 Windows Edge 时会跳过该用例。测试覆盖用量边界、模板转义、连续推送、重复推送、组件尺寸与外链请求。
+首页会话回归使用 Node.js 22+ 和 Edge。在仓库根目录运行 `node --test test_home_sessions.mjs`，可验证保存失败重试、两个页面并发发送、会话草稿隔离。可通过 EDGE_PATH 指定 Edge 可执行文件。
+
+水瓶组件浏览器用例在独立的 Edge 临时配置中运行。找不到 Windows Edge 时会跳过该用例。测试覆盖用量边界、模板转义、连续推送、重复推送、组件尺寸与外链请求。
 
 ## 上游、移植范围与许可证
 
