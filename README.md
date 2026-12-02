@@ -1,8 +1,12 @@
-# Prism Context Panel
+# Prism-context-panel-chatgpt
 
 用一只动态水瓶展示上下文用量。面板提供四套配色和一个可交互的 Clawd 像素伙伴。可以直接离线打开，也可以通过 MCP 工具返回给支持组件的客户端。
 
 ![license](https://img.shields.io/badge/license-GPL--3.0--only-blue)
+
+## 作者
+
+项目作者：[LILTJAYGOIN](https://github.com/LILTJAYGOIN)。ChatGPT 参与了移植开发、代码审查和测试。上游 Obsidian Prism 作者为 RMvdesi。
 
 ## 快速体验
 
